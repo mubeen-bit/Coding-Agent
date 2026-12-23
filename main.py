@@ -47,7 +47,7 @@ def main():
             response = client.responses.create(
                 model="gpt-4.1-mini",
                 input=messages,
-                tools=TOOLS
+                tools=TOOLS,
                 **cache_config()
             )
 
