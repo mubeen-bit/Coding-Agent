@@ -1,4 +1,6 @@
 import json
+import os
+import urllib.request
 import tiktoken
 
 MAX_RESULTS = 2000
@@ -23,8 +25,32 @@ def cache_config():
     
 
 
+def select_backend():
+    """Keep Ollama if it is running and has MODEL, otherwise fall back to OpenAI."""
+    url, model = os.getenv("OPENAI_BASE_URL"), os.getenv("MODEL")
+    if url and model:
+        try:
+            with urllib.request.urlopen(url.rstrip("/") + "/models", timeout=3) as r:
+                names = [m["id"] for m in json.load(r)["data"] or []]
+            if model in names or f"{model}:latest" in names:
+                return
+        except (OSError, ValueError):
+            pass
+    os.environ.pop("OPENAI_BASE_URL", None)
+
+
+def model_config():
+    if os.getenv("OPENAI_BASE_URL"):
+        # thinking is too slow locally
+        return {"model": os.environ["MODEL"], "reasoning": {"effort": "none"}}
+    return {"model": "gpt-4.1-mini"}
+
+
 def show_usage(response):
     u = response.usage
+    if os.getenv("OPENAI_BASE_URL"):
+        print(f"Tokens: {u.total_tokens}")
+        return
     cached = u.input_tokens_details.cached_tokens or 0
     cost = ((u.input_tokens - cached)*0.4 + cached*0.1 + u.output_tokens*1.6)/1e6
     print(f"Tokens: {u.total_tokens} | Cached: {cached} | Cost: ${cost:.6f}")
@@ -37,7 +63,7 @@ def auto_compact(client, messages):
         return messages, 0, 0
 
     r = client.responses.create(
-        model="gpt-4.1-mini",
+        **model_config(),
         input=text,
         instructions="Summarise conversation, decisions, files and pending tasks."
     )
