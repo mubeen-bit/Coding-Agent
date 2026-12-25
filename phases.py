@@ -1,10 +1,10 @@
 import json
-from context import show_usage
+from context import show_usage, model_config
 
 
 def create_phases(client, task):
     response = client.responses.create(
-        model="gpt-4.1-mini",
+        **model_config(),
         instructions=(
             "Divide the task into sequential, actionable phases. "
             "Preserve all user requirements. "

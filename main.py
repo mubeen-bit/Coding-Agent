@@ -1,4 +1,5 @@
 import json
+import os
 from openai import OpenAI
 from dotenv import load_dotenv
 from tools import TOOLS, TOOL_REGISTRY, PHASES_TOOL
@@ -7,10 +8,11 @@ from guardrails import (
     check_step_limit,
     approve_tool
 )
-from context import truncate_result, show_usage, auto_compact
+from context import truncate_result, show_usage, auto_compact, model_config, select_backend
 from phases import orchestrate
 
 load_dotenv()
+select_backend()
 client = OpenAI()
 
 
@@ -33,9 +35,9 @@ def run_agent(task, messages=None, tools=TOOLS):
     while check_token_limit(tokens_used) and check_step_limit(steps_used):
 
         response = client.responses.create(
-            model="gpt-4.1-mini",
             input=messages,
-            tools=tools
+            tools=tools,
+            **model_config()
         )
 
         show_usage(response)
@@ -87,6 +89,7 @@ def run_agent(task, messages=None, tools=TOOLS):
 
 def main():
     print("Welcome to Coding Agent!")
+    print("Using model:", model_config()["model"], "(local)" if os.getenv("OPENAI_BASE_URL") else "(OpenAI, paid)")
     messages = []
 
     while True:
