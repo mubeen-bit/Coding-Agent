@@ -10,6 +10,7 @@ A small terminal coding agent, built to teach how an agent "harness" works: a lo
 | `tools.py` | Tools (`read_file`, `write_file`, `list_files`, `bash`) and their schemas |
 | `guardrails.py` | Token and step limits, and approval before `bash` or `write_file` |
 | `context.py` | Truncating results, prompt caching, cost display, auto-compaction |
+| `phases.py` | Running a plan phase by phase, each with a fresh context (ask the agent to execute your plan) |
 | `pyproject.toml` | Python version and dependencies |
 
 ## Setup

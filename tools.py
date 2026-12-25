@@ -158,6 +158,23 @@ TOOLS.append({
     "strict": True
 })
 
+# not in TOOLS: only the main agent gets it, so phases can't nest
+PHASES_TOOL = {
+    "type": "function",
+    "name": "run_phases",
+    "description": (
+        "Carry out a plan that has phases. Use only when the user asks to "
+        "execute one. Pass the full plan text; if it is in a file, read it first."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {"task": {"type": "string"}},
+        "required": ["task"],
+        "additionalProperties": False
+    },
+    "strict": True
+}
+
 TOOL_REGISTRY = {
     "read_file": read_file,
     "write_file": write_file,
